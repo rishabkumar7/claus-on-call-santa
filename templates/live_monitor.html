@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Live Call Monitor</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Arial, sans-serif; 
+            background: linear-gradient(135deg, #121C2D 0%, #1a2332 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            background: white; 
+            border-radius: 15px; 
+            padding: 30px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 { 
+            color: #333; 
+            text-align: center; 
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid #DB132A;
+        }
+        .status-info {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #DB132A;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        .calls-container {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+            height: 600px;
+        }
+        .calls-sidebar {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .calls-sidebar h3 {
+            margin-bottom: 15px;
+            color: #333;
+            border-bottom: 2px solid #dee2e6;
+            padding-bottom: 5px;
+        }
+        .call-item {
+            padding: 12px;
+            margin: 8px 0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .call-item:hover {
+            border-color: #121C2D;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(18,28,45,0.3);
+        }
+        .call-item.active {
+            border-color: #DB132A;
+            background: linear-gradient(45deg, #ffeef0, #ffcdd2);
+        }
+        .call-item.active::before {
+            content: "🔴 LIVE";
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #DB132A;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        .call-item.selected {
+            border-color: #121C2D;
+            background: #e8eaf6;
+        }
+        .call-id {
+            font-family: monospace;
+            font-size: 0.9em;
+            color: #495057;
+        }
+        .call-status {
+            font-size: 0.8em;
+            margin-top: 4px;
+        }
+        .transcription-panel {
+            background: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+        .transcription-header {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .transcription-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #fafafa;
+        }
+        .message {
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 12px;
+            border-left: 4px solid;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .user {
+            background: linear-gradient(45deg, #e8eaf6, #c5cae9);
+            border-left-color: #121C2D;
+        }
+        .assistant {
+            background: linear-gradient(45deg, #ffeef0, #ffcdd2);
+            border-left-color: #DB132A;
+        }
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .speaker {
+            font-weight: bold;
+            color: #333;
+        }
+        .timestamp {
+            font-size: 0.85em;
+            color: #666;
+        }
+        .text {
+            line-height: 1.5;
+            color: #333;
+        }
+        .empty-state {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 60px 20px;
+            font-size: 1.1em;
+        }
+        .auto-scroll-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+        }
+        .toggle-switch {
+            position: relative;
+            width: 40px;
+            height: 20px;
+            background: #ccc;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .toggle-switch.active {
+            background: #DB132A;
+        }
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+        }
+        .toggle-switch.active::after {
+            transform: translateX(20px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎙️ Twilio Live Call Monitor</h1>
+        <p class="subtitle">Real-time transcription monitoring powered by Twilio & Azure OpenAI</p>
+        
+        <div class="status-bar">
+            <div class="status-info">
+                <div class="status-item">
+                    <div class="status-dot"></div>
+                    Monitoring Active
+                </div>
+                <div class="status-item">
+                    📞 Active Calls: <span id="activeCount">0</span>
+                </div>
+                <div class="status-item">
+                    📋 Total Sessions: <span id="totalCount">0</span>
+                </div>
+            </div>
+            <div>Last Update: <span id="lastUpdate">Never</span></div>
+        </div>
+        
+        <div class="calls-container">
+            <div class="calls-sidebar">
+                <h3>📞 Live Calls</h3>
+                <div id="activeCalls">
+                    <div class="empty-state">No active calls</div>
+                </div>
+                
+                <h3 style="margin-top: 20px;">📋 Recent Calls</h3>
+                <div id="recentCalls">
+                    <div class="empty-state">No recent calls</div>
+                </div>
+            </div>
+            
+            <div class="transcription-panel">
+                <div class="transcription-header">
+                    <div>
+                        <strong id="selectedCallId">Select a call to view transcription</strong>
+                    </div>
+                    <div class="auto-scroll-toggle">
+                        <span>Auto-scroll</span>
+                        <div class="toggle-switch active" id="autoScrollToggle" onclick="toggleAutoScroll()"></div>
+                    </div>
+                </div>
+                <div class="transcription-content" id="transcriptionContent">
+                    <div class="empty-state">
+                        👈 Select a call from the sidebar to view its live transcription
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let selectedCallId = null;
+        let autoScroll = true;
+        let lastMessageCount = 0;
+        
+        // Start monitoring immediately
+        startMonitoring();
+        
+        function startMonitoring() {
+            updateCallsList();
+            setInterval(updateCallsList, 2000); // Check for new calls every 2 seconds
+            setInterval(updateCurrentTranscription, 1000); // Update current transcription every second
+        }
+        
+        function updateCallsList() {
+            fetch('/active-calls')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('activeCount').textContent = data.active_calls.length;
+                    document.getElementById('totalCount').textContent = data.total_calls;
+                    document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+                    
+                    // Update active calls
+                    const activeCallsDiv = document.getElementById('activeCalls');
+                    if (data.active_calls.length === 0) {
+                        activeCallsDiv.innerHTML = '<div class="empty-state">No active calls</div>';
+                    } else {
+                        activeCallsDiv.innerHTML = data.active_calls.map(callId => 
+                            `<div class="call-item active ${selectedCallId === callId ? 'selected' : ''}" 
+                                  onclick="selectCall('${callId}')">
+                                <div class="call-id">${callId}</div>
+                                <div class="call-status" style="color: #DB132A;">🔴 Live</div>
+                            </div>`
+                        ).join('');
+                        
+                        // Auto-select first active call if none selected
+                        if (!selectedCallId && data.active_calls.length > 0) {
+                            selectCall(data.active_calls[0]);
+                        }
+                    }
+                    
+                    // Update recent calls
+                    const recentCallsDiv = document.getElementById('recentCalls');
+                    if (data.completed_calls.length === 0) {
+                        recentCallsDiv.innerHTML = '<div class="empty-state">No recent calls</div>';
+                    } else {
+                        recentCallsDiv.innerHTML = data.completed_calls.map(callId => 
+                            `<div class="call-item ${selectedCallId === callId ? 'selected' : ''}" 
+                                  onclick="selectCall('${callId}')">
+                                <div class="call-id">${callId}</div>
+                                <div class="call-status" style="color: #6c757d;">⚫ Completed</div>
+                            </div>`
+                        ).join('');
+                    }
+                })
+                .catch(error => console.error('Error updating calls list:', error));
+        }
+        
+        function selectCall(callId) {
+            selectedCallId = callId;
+            document.getElementById('selectedCallId').textContent = `Call: ${callId}`;
+            lastMessageCount = 0; // Reset to force full reload
+            updateCurrentTranscription();
+            updateCallsList(); // Refresh to show selection
+        }
+        
+        function updateCurrentTranscription() {
+            if (!selectedCallId) return;
+            
+            fetch(`/transcription/${selectedCallId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        document.getElementById('transcriptionContent').innerHTML = 
+                            `<div class="empty-state">❌ ${data.error}</div>`;
+                        return;
+                    }
+                    
+                    const transcriptions = data.transcriptions || [];
+                    
+                    // Only update if message count changed
+                    if (transcriptions.length !== lastMessageCount) {
+                        displayTranscription(transcriptions);
+                        lastMessageCount = transcriptions.length;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error updating transcription:', error);
+                });
+        }
+        
+        function displayTranscription(transcriptions) {
+            const container = document.getElementById('transcriptionContent');
+            
+            if (!transcriptions || transcriptions.length === 0) {
+                container.innerHTML = '<div class="empty-state">📞 Call connected, waiting for conversation...</div>';
+                return;
+            }
+            
+            container.innerHTML = transcriptions.map(msg => 
+                `<div class="message ${msg.speaker}">
+                    <div class="message-header">
+                        <div class="speaker">
+                            ${msg.speaker === 'user' ? '👤 Caller' : '🤖 AI Assistant'}
+                        </div>
+                        <div class="timestamp">${new Date(msg.timestamp).toLocaleTimeString()}</div>
+                    </div>
+                    <div class="text">${msg.text}</div>
+                </div>`
+            ).join('');
+            
+            if (autoScroll) {
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+        
+        function toggleAutoScroll() {
+            autoScroll = !autoScroll;
+            const toggle = document.getElementById('autoScrollToggle');
+            toggle.classList.toggle('active', autoScroll);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Development files
+.git/
+.gitignore
+README.md
+*.md
+.pytest_cache/
+.coverage
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Log files
+*.log
+
+# Test files
+test_*.py
+*_test.py
+tests/
+
+# Documentation
+docs/
+
+# Azure deployment files (except what's needed)
+.azure/
+
+# Docker files themselves
+Dockerfile*
+docker-compose*
+
+# Temporary files
+*.tmp
+*.temp

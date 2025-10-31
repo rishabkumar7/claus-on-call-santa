@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+websockets
+twilio
+azure-ai-inference
+azure-cognitiveservices-speech
+azure-core
+azure-ai-projects
+azure-identity
+python-dotenv

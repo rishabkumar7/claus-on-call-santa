@@ -1,0 +1,27 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "environmentName": {
+      "value": "${AZURE_ENV_NAME}"
+    },
+    "location": {
+      "value": "${AZURE_LOCATION}"
+    },
+    "azureAiAgentId": {
+      "value": "${AZURE_AI_AGENT_ID}"
+    },
+    "azureAiProjectEndpoint": {
+      "value": "${AZURE_AI_PROJECT_ENDPOINT}"
+    },
+    "azureAiProjectSubscriptionId": {
+      "value": "${AZURE_AI_PROJECT_SUBSCRIPTION_ID}"
+    },
+    "azureAiProjectResourceGroup": {
+      "value": "${AZURE_AI_PROJECT_RESOURCE_GROUP}"
+    },
+    "azureAiProjectName": {
+      "value": "${AZURE_AI_PROJECT_NAME}"
+    }
+  }
+}
