@@ -8,3 +8,4 @@ azure-core
 azure-ai-projects
 azure-identity
 python-dotenv
+openai
